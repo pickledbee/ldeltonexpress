@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L. Delton Express</title>
+<meta name="description" content="Round-trip coach shuttle from downtown Green Bay to the Wisconsin Dells water parks. $50 per person, under 3 hours each way, 7 days a week. Book and pay online.">
+<meta property="og:title" content="L. Delton Express: Green Bay to the Dells, $50 round trip">
+<meta property="og:description" content="Fast, affordable, comfortable, direct. Coach shuttle from downtown Green Bay to the Wisconsin Dells water parks, 7 days a week.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* L. Delton Express - Green Bay to Wisconsin Dells coach shuttle booking site
+   Files: index.html (this file) + hero.jpg (water park photo) in the same folder
+   Colours: river blue #0c3a4f, sandstone #e8c48c, sunset coral #ff6b4a
+   Fonts: Archivo Black (headings) + Archivo (body), from Google Fonts
+   Payment: Stripe Payment Link pasted into PAYMENT_LINK in the script at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f0,#0a1c25);--ink:light-dark(#10232c,#eef3f5);--soft:light-dark(#4b5d66,#a9bcc5);--river:#0c3a4f;--sand:#e8c48c;--coral:#ff6b4a;--card:light-dark(#ffffff,#112a36);--line:light-dark(#e3dccf,#21414f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.muted{color:var(--soft)}
+.note{font-size:13px;color:var(--soft)}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--river);color:#fff;padding:14px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.logo{font-family:"Archivo Black",sans-serif;font-size:20px;letter-spacing:.01em;text-decoration:none}
+.logo span{color:var(--sand)}
+.logo small{display:block;font-family:Archivo,sans-serif;font-size:13px;font-weight:600;color:#c8d9e0;letter-spacing:.01em;margin-top:2px}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600}
+.top nav a{text-decoration:none;padding:10px 0;opacity:.9}
+.top nav a:hover{opacity:1;text-decoration:underline}
+@media(max-width:480px){.top .wrap{gap:4px 16px}.top nav{gap:0 14px;font-size:14px}.top nav a{padding:8px 0}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#book">L. Delton <span>Express</span><small>An independent online travel agency</small></a>
+  <nav><a href="#book">Book</a><a href="#schedule">Schedule</a><a href="#included">What's included</a><a href="#faq">Questions</a></nav>
+</div></header>
+
+<style>
+.hero{position:relative;color:#fff;overflow:hidden;background:#082a39;min-height:clamp(520px,78vh,720px);display:flex;align-items:flex-end}
+.hero>img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,32,45,.94) 0%,rgba(6,32,45,.78) 38%,rgba(6,32,45,.15) 75%),linear-gradient(0deg,rgba(6,32,45,.85) 0%,rgba(6,32,45,0) 45%)}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.hero-copy{max-width:620px}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;backdrop-filter:blur(4px)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:var(--coral);display:block}
+.hero h1{font-size:clamp(38px,6vw,68px);margin-top:18px;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero h1 em{font-style:normal;color:var(--sand);display:block}
+.hero .lede{font-size:18px;color:#e2edf1;margin:16px 0 0;max-width:32em}
+.deal{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:26px}
+.tix{display:flex;align-items:center;gap:14px;background:var(--sand);color:#10232c;border-radius:14px;padding:10px 20px 10px 16px;position:relative;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+.tix::before,.tix::after{content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#0b3447;transform:translateY(-50%)}
+.tix::before{left:-8px}.tix::after{right:-8px}
+.tix b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(40px,5vw,52px);line-height:1}
+.tix span{font-weight:800;font-size:14px;line-height:1.25;border-left:2px dashed rgba(16,35,44,.35);padding-left:14px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 28px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 12px 28px -10px rgba(255,107,74,.7)}
+.cta:hover{filter:brightness(1.07)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:24px 0 0;padding:0;list-style:none;font-weight:700;font-size:15px;color:#e2edf1}
+.facts li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.facts svg{flex:none}
+.kids{display:inline-block;margin-top:18px;font-size:14px;font-weight:700;color:#10232c;background:rgba(232,196,140,.92);border-radius:8px;padding:6px 12px}
+@media(max-width:700px){.hero{min-height:0}.hero::before{background:linear-gradient(0deg,rgba(6,32,45,.96) 0%,rgba(6,32,45,.85) 55%,rgba(6,32,45,.35) 100%)}.hero .wrap{padding-top:120px}}
+.perks{background:var(--sand);color:#10232c;padding:clamp(22px,3vw,34px) max(5vw,16px)}
+.perks ul{list-style:none;margin:0 auto;padding:0;max-width:1240px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,28px)}
+.perks li{display:flex;gap:14px;align-items:flex-start}
+.perks .ic{flex:none;width:48px;height:48px;border-radius:50%;background:var(--river);display:grid;place-items:center}
+.perks b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:clamp(18px,1.8vw,22px);line-height:1.1}
+.perks span{display:block;font-size:14px;line-height:1.4;margin-top:4px;color:#3a4a50}
+@media(max-width:900px){.perks ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.perks ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="hero band">
+  <img src="hero.jpg" alt="Families enjoying the slides, wave pool and lazy river at an indoor water park" width="1600" height="873">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="kicker"><i></i>Daily coach shuttle, 7 days a week. Book at least 2 weeks out.</span>
+      <h1>Green Bay to the Dells. <em>Leave the driving to us.</em></h1>
+      <p class="lede">Board downtown, ride in comfort, and spend the whole day at the water park. We pick you up when the park closes and bring you home.</p>
+      <div class="deal">
+        <div class="tix"><b>$50</b><span>per person<br>round trip</span></div>
+        <a href="#book" class="cta">Book your seats <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <ul class="facts">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#e8c48c" stroke-width="2.2" fill="none"/><path d="M12 7v5l3 2" stroke="#e8c48c" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Departs 7:30 AM</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e8c48c"/></svg>Under 3 hours each way</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#e8c48c"/><circle cx="12" cy="9" r="2.5" fill="#0b3447"/></svg>Downtown Green Bay pickup</li>
+      </ul>
+      <span class="kids">Children must be accompanied by a parent or guardian.</span>
+    </div>
+  </div>
+</section>
+
+<section class="perks" aria-label="Why ride with us">
+  <ul>
+    <li><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#e8c48c"/></svg></span><div><b>Fast</b><span>Under 3 hours each way</span></div></li>
+    <li><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="#e8c48c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="7.5" cy="8" r="1.6" fill="#e8c48c"/></svg></span><div><b>Affordable</b><span>Just $50 round trip</span></div></li>
+    <li><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h6a2 2 0 0 1 2 2v8H7z M5 13h14v3H5z M7 16v5 M17 16v5" fill="none" stroke="#e8c48c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Comfortable</b><span>Reclining seats and an on-board restroom</span></div></li>
+    <li><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" stroke="#e8c48c" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b>Direct</b><span>Downtown Green Bay to your water park</span></div></li>
+  </ul>
+</section>
+
+<style>
+.book{margin-top:clamp(-8px,-1vw,0px)}
+.ticket{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--card);border-radius:18px;box-shadow:0 18px 50px -20px rgba(12,58,79,.45);overflow:hidden;border:1px solid var(--line)}
+.tmain{padding:clamp(20px,3vw,36px)}
+.tmain h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,select{width:100%;font:inherit;font-size:16px;min-height:48px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.step button{width:48px;min-height:48px;border:0;background:transparent;color:var(--ink);font:700 22px Archivo,sans-serif;cursor:pointer}
+.step input{border:0;text-align:center;border-radius:0;background:transparent}
+.stub{background:var(--river);color:#fff;padding:clamp(20px,3vw,36px);position:relative;display:flex;flex-direction:column;gap:14px}
+.stub::before{content:"";position:absolute;left:-1px;top:14px;bottom:14px;border-left:3px dashed rgba(255,255,255,.35)}
+.stub .row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:8px}
+.stub .row span:last-child{white-space:nowrap;font-weight:600}
+.total{font-family:"Archivo Black",sans-serif;font-size:clamp(40px,5vw,52px);color:var(--sand);line-height:1;white-space:nowrap}
+.pay{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;width:100%}
+.pay[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.msg{font-size:14px;color:#ffd9cf;min-height:1.4em;margin:0}
+.where{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.where svg{flex:none;margin-top:2px}
+.where b{display:block}
+.where span{color:var(--soft);font-size:14px;display:block}
+.where .map{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:var(--coral);padding:4px 0}
+.agree{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:15px;line-height:1.45;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);margin:0}
+.agree input{width:22px;min-height:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--coral)}
+.hint{display:block;font-size:13px;color:var(--soft);margin-top:4px;font-weight:400}
+.secure{font-size:13px;color:#c8d9e0;margin:0}
+@media(max-width:760px){.ticket{grid-template-columns:minmax(0,1fr)}.stub::before{left:14px;right:14px;top:-1px;bottom:auto;border-left:0;border-top:3px dashed rgba(255,255,255,.35)}}
+@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="band book" id="book">
+  <div class="wrap">
+    <p class="testbar" id="testBar" hidden>Test mode is on. Try the whole booking. No payment is taken and no seat is reserved.</p>
+    <form class="ticket" id="form" novalidate>
+      <div class="tmain">
+        <h2>Book your seats</h2>
+        <p class="muted" style="margin:0">Pick a day, tell us who is riding, then pay securely on the next screen to hold your seats. <strong>Please book all rides at least 2 weeks out.</strong> Children must be accompanied by a parent or guardian for the whole trip.</p>
+        <div class="grid">
+          <div><label for="date">Travel date</label><input type="date" id="date" required><span class="hint" id="dateHint">No trips on Green Bay Packers home game days.</span><span class="hint" style="font-weight:700;color:var(--ink)">Please book at least 2 weeks out.</span></div>
+          <div><label for="riders">Riders</label>
+            <div class="step"><button type="button" id="minus" aria-label="One fewer rider">&minus;</button><input id="riders" type="number" inputmode="numeric" min="1" max="20" value="2" aria-label="Number of riders"><button type="button" id="plus" aria-label="One more rider">+</button></div>
+          </div>
+          <div class="full"><div class="secure" style="color:var(--soft);font-weight:600;margin-bottom:6px">Pickup in Green Bay</div>
+            <div class="where"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ff6b4a"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg><div><b>Downtown parking ramp</b><span>Corner of Washington, Walnut and Cherry Streets, Green Bay</span><a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Washington+St+and+Cherry+St%2C+Green+Bay%2C+WI" target="_blank" rel="noopener">Open in Google Maps</a></div></div>
+          </div>
+          <div class="full"><label for="park">Which water park are you going to?</label><input id="park" required placeholder="Type the name of your water park" autocomplete="off"><span class="hint">Required. This tells us where to drop you off and pick you up.</span></div>
+          <div><label for="name">Passenger's name</label><input id="name" autocomplete="name" required></div>
+          <div><label for="phone">Mobile phone</label><input id="phone" type="tel" autocomplete="tel" required></div>
+          <div class="full"><label for="email">Email for your ticket</label><input id="email" type="email" autocomplete="email" required></div>
+          <div class="full"><label class="agree"><input type="checkbox" id="adult" required><span>I am 18 or older, and every rider under 18 on this booking is traveling with me or another parent or guardian.<span class="hint">Kids cannot book or ride without a parent or guardian.</span></span></label></div>
+        </div>
+        <p class="note" style="margin-top:14px">Board at 7:15 AM, coach leaves at 7:30 AM. The ride home boards when the water park closes and leaves 15 minutes later.</p>
+      </div>
+      <aside class="stub" aria-live="polite">
+        <div class="row"><span>Trip</span><span>GB to Dells, round trip</span></div>
+        <div class="row"><span>Travel time</span><span>Under 3 hours each way</span></div>
+        <div class="row"><span>Pickup</span><span>Downtown GB ramp</span></div>
+        <div class="row"><span>Date</span><span id="sDate">Choose a date</span></div>
+        <div class="row"><span>Water park</span><span id="sPark">Not chosen yet</span></div>
+        <div class="row"><span>Riders</span><span id="sRiders">2 x $50</span></div>
+        <div><div class="secure">Total</div><div class="total" id="sTotal">$100</div></div>
+        <a class="pay" id="pay" href="#book" role="button">Continue to secure payment</a>
+        <p class="msg" id="msg"></p>
+        <p class="secure" id="payNote">Card, Apple Pay and Google Pay through Stripe. You will receive an emailed receipt that serves as your ticket. Water park wristbands are bought at the water park.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<style>
+.sched{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.leg h3{font-size:22px;margin-bottom:12px}
+.stop{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-top:1px solid var(--line)}
+.stop b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px;line-height:1.2;color:var(--coral)}
+@media(max-width:700px){.sched{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="schedule">
+  <div class="wrap">
+    <h2>Every day, one easy schedule</h2>
+    <p class="muted">The trip takes under 3 hours one way, about 130 road miles straight from downtown Green Bay to the Dells. Monday through Sunday, all year, except Green Bay Packers home game days.</p>
+    <div class="sched">
+      <div class="leg"><h3>Morning, to the Dells</h3>
+        <div class="stop"><b>7:15 AM</b><span>Boarding at the downtown Green Bay parking ramp (Washington, Walnut and Cherry Streets)</span></div>
+        <div class="stop"><b>7:30 AM</b><span>Coach departs Green Bay</span></div>
+        <div class="stop"><b>About 10:15 AM</b><span>Arrive at the Wisconsin Dells water parks</span></div>
+      </div>
+      <div class="leg"><h3>When the park closes, back home</h3>
+        <div class="stop"><b>Closing time</b><span>Boarding at the water park pickup when the park closes</span></div>
+        <div class="stop"><b>Closing + 15 min</b><span>Coach departs the water park 15 minutes after closing</span></div>
+        <div class="stop"><b>About 3 hours after closing</b><span>Arrive back at the downtown Green Bay parking ramp</span></div>
+      </div>
+    </div>
+    <p class="note">All times are Central Time. Arrival times are estimates and depend on traffic and weather. Park hours change by season, so check your water park's closing time for your exact travel date, since it sets the ride home.</p>
+  </div>
+</section>
+
+<style>
+.thrill{position:relative;min-height:clamp(340px,52vw,560px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:#082a39}
+.thrill>img{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.thrill::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,32,45,.8) 0%,rgba(6,32,45,.45) 45%,rgba(6,32,45,0) 70%),linear-gradient(0deg,rgba(6,32,45,.92) 0%,rgba(6,32,45,.5) 45%,rgba(6,32,45,0) 75%)}
+@media(max-width:600px){.thrill{min-height:520px}.thrill::before{background:linear-gradient(0deg,rgba(6,32,45,.96) 0%,rgba(6,32,45,.85) 50%,rgba(6,32,45,.1) 85%)}}
+.thrill .wrap{position:relative;z-index:2;width:100%}
+.thrill h2{font-size:clamp(32px,5vw,56px);text-shadow:0 2px 20px rgba(0,0,0,.4)}
+.thrill h2 em{font-style:normal;color:var(--sand)}
+.thrill p{font-size:18px;max-width:34em;margin:12px 0 18px;color:#e2edf1}
+</style>
+<section class="band thrill">
+  <img src="thrills.jpg" alt="Riders cheering on a red roller coaster beside a water park with slides and a wave pool at sunset" width="1800" height="1013" loading="lazy">
+  <div class="wrap">
+    <h2>Ride the coach. <em>Then ride everything else.</em></h2>
+    <p>Slides, wave pools and big thrills all day long. We handle the drive so you can save your energy for the fun.</p>
+    <a href="#book" class="cta">Book your seats</a>
+  </div>
+</section>
+
+<style>
+.day .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.day img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:18px;box-shadow:0 18px 50px -20px rgba(12,58,79,.45)}
+.day p{font-size:17px;max-width:34em;margin:14px 0 0}
+.day.flip .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.day.flip img{order:2}
+@media(max-width:760px){.day .wrap,.day.flip .wrap{grid-template-columns:minmax(0,1fr)}.day.flip img{order:0}}
+</style>
+<section class="band day">
+  <div class="wrap">
+    <img src="treat.jpg" alt="A funnel cake topped with powdered sugar, cherries, chocolate sauce and vanilla ice cream" width="1400" height="782" loading="lazy">
+    <div>
+      <h2>Make it a day to remember</h2>
+      <p>Slides and wave pools all day, a sweet treat when you need a break, and nobody stuck driving home tired. Sit back on the coach and let the kids nap on the ride back to Green Bay.</p>
+      <a href="#book" class="cta">Book your seats</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.inc{background:var(--river);color:#fff}
+.inc ul{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.inc li{border-top:3px solid var(--sand);padding-top:14px}
+.inc li b{display:block;font-size:18px;margin-bottom:4px}
+.inc li span{color:#d6e4ea}
+.inc .head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,56px);align-items:center}
+.inc .head p{color:#d6e4ea;font-size:17px;margin:14px 0 0;max-width:30em}
+.inc .head img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:18px;box-shadow:0 18px 50px -16px rgba(0,0,0,.55)}
+@media(max-width:760px){.inc .head{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band inc" id="included">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h2>What your $50 covers</h2>
+        <p>A full-size motorcoach with big windows, reclining seats and room underneath for your bags. Climb aboard, settle in, and let a professional driver handle the highway.</p>
+      </div>
+      <img src="coach.jpg" alt="A full-size motorcoach with a wave and beach design parked at the boarding curb" width="1400" height="782" loading="lazy">
+    </div>
+    <ul>
+      <li><b>Full-size motorcoach</b><span>Reclining seats, climate control and an on-board restroom.</span></li>
+      <li><b>Licensed, insured operator</b><span>Driven by a professional from a DOT-registered motorcoach company.</span></li>
+      <li><b>Both directions</b><span>Your ticket covers the morning ride down and the evening ride home.</span></li>
+      <li><b>Family rule</b><span>Children ride only with a parent or guardian, both ways, and stay with them at the water park.</span></li>
+      <li><b>Luggage room</b><span>Bring a day bag and swim gear; larger bags ride underneath.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band day flip">
+  <div class="wrap">
+    <img src="family.jpg" alt="Parents and kids laughing together in colorful bumper boats at an indoor water park" width="1400" height="782" loading="lazy">
+    <div>
+      <h2>Fun for the whole family</h2>
+      <p>Bumper boats, lazy rivers and big slides are better together. Parents and kids ride down side by side, play all day, and ride home together on the same coach.</p>
+      <a href="#book" class="cta">Book your family's seats</a>
+    </div>
+  </div>
+</section>
+
+<style>
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
+.faq p{margin:8px 0 0;max-width:62ch;color:var(--soft)}
+</style>
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2>Questions riders ask</h2>
+    <div style="margin-top:16px">
+      <details><summary>Is water park admission included?</summary><p>No. L. Delton Express is the shuttle only. Buy your one-day wristband at the water park when you arrive, and check the park's hours and prices before your trip.</p></details>
+      <details><summary>Where do I park?</summary><p>Park in the downtown Green Bay ramp at Washington, Walnut and Cherry Streets, where the coach picks up and drops off. Ramp parking fees are set by the city.</p></details>
+      <details><summary>How far ahead should I book?</summary><p>Please book all rides at least 2 weeks out. That gives us time to confirm the coach and plan each day's water park stops.</p></details>
+      <details><summary>Can I ride on a Packers game day?</summary><p>Not when the Packers play at home. L. Delton Express does not run on days the Green Bay Packers have a home game at Lambeau Field, including home playoff games, and those dates cannot be booked. On days the Packers play away, the coach runs as usual.</p></details>
+      <details><summary>Do kids need their own ticket?</summary><p>Yes. Every person on the coach needs a seat and a ticket, including children. Kids cannot book on their own: every booking is made by a parent or guardian age 18 or older, and every rider under 18 must ride with their parent or guardian on the same trip.</p></details>
+      <details><summary>Can I cancel?</summary><p>Cancel 72 hours or more before departure for a full refund. Inside 72 hours we can move your ticket to another date once at no charge.</p></details>
+      <details><summary>What about bad weather?</summary><p>If the operator cancels a trip for weather or road conditions, you choose a full refund or a new date.</p></details>
+      <details><summary>What do you do with my phone number and email?</summary><p>We use them only for your trip: your ticket receipt, pickup reminders, and updates about delays, weather or schedule changes. We do not sell or share your information.</p></details>
+      <details><summary>Can I ride only one way?</summary><p>Yes, we will only charge you 50%. A one-way ride is $25 per person. If you book a round trip and miss the return coach, that seat cannot be refunded, so please be at the water park pickup when the park closes. The coach leaves 15 minutes later.</p></details>
+    </div>
+    <p class="note">These policies are a starting draft for the owner to confirm.</p>
+  </div>
+</section>
+</main>
+
+<style>
+.testbar{background:#fff3c4;color:#5a4300;border:2px dashed #d9a400;border-radius:12px;padding:10px 14px;font-weight:700;margin:0 0 16px}
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(6,32,45,.72);display:grid;place-items:center;padding:16px;overflow-y:auto}
+.dlg[hidden]{display:none}
+.tk{background:var(--card);color:var(--ink);border-radius:18px;max-width:520px;width:100%;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.tk-top{background:var(--river);color:#fff;padding:20px 22px;border-bottom:3px dashed var(--sand)}
+.tk-top b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.tk-top span{color:var(--sand);font-weight:700;font-size:14px}
+.tk-test{background:#fff3c4;color:#5a4300;font-weight:700;font-size:14px;padding:8px 22px}
+.tk-big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:18px 22px 0}
+.tk-big div{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.tk-big span{display:block;font-size:13px;color:var(--soft);font-weight:600}
+.tk-big b{display:block;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:19px;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.tk-big div:nth-child(n+3) b{color:var(--coral);font-size:24px}
+.tk-keep{margin:14px 22px 0;padding:10px 14px;border-radius:12px;background:#ffe9e3;color:#7a1e08;border:2px solid var(--coral);font-weight:800;font-size:15px;line-height:1.4}
+.tk dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;padding:18px 22px}
+.tk dt{color:var(--soft);font-size:14px}
+.tk dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.tk-btns{display:flex;flex-wrap:wrap;gap:10px;padding:0 22px 22px}
+.tk-btns button{flex:1 1 180px;min-height:48px;border-radius:12px;font:800 16px Archivo,sans-serif;cursor:pointer;border:2px solid var(--river);background:transparent;color:var(--ink)}
+.tk-btns .go{background:var(--coral);border-color:var(--coral);color:#fff}
+</style>
+<div class="dlg" id="ticketDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+  <div class="tk">
+    <div class="tk-top"><span>L. Delton Express</span><b id="tkTitle">You're booked! Here's your ticket.</b></div>
+    <div class="tk-test">TEST ONLY: no payment was taken and no seat is reserved. When payment is live, customers pay on the Stripe screen first, then get this ticket by email.</div>
+    <div class="tk-big" id="tkBig"></div>
+    <p class="tk-keep">Do not hand this ticket to the bus driver. Retain this ticket to show the driver upon your return trip.</p>
+    <dl id="tkRows"></dl>
+    <div class="tk-btns"><button type="button" class="go" id="tkAgain">Try another booking</button><button type="button" id="tkClose">Close</button></div>
+  </div>
+</div>
+
+<style>
+.foot{background:#071f2a;color:#c8d9e0}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
+.foot b{color:#fff;font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}
+</style>
+<footer class="band foot">
+  <div class="wrap">
+    <div><b>L. Delton Express</b><br>Green Bay to Wisconsin Dells, 7 days a week.</div>
+    <div>Questions: <a href="tel:+19203018093">920-301-8093</a><br><a href="mailto:airrunbowers@yahoo.com">airrunbowers@yahoo.com</a></div>
+  </div>
+</footer>
+
+<script>
+{
+  // Paste your Stripe Payment Link between the quotes.
+  // Set up the link in Stripe like this:
+  //   Price $50, and turn ON "Let customers adjust quantity" (quantity = number of riders).
+  //   Turn ON "Collect customers' names" and "Collect phone numbers" so the rider manifest has them.
+  // This page sends Stripe the email plus a reference like 2027-06-12_4riders_ParkName,
+  // which shows on each payment as the "client reference ID".
+  // Stripe cannot take the rider count from this page, so riders set it again on the Stripe screen.
+  const PAYMENT_LINK = "https://buy.stripe.com/8x200j0WGeWF4Xu6RpaMU00";
+  const PRICE = 50;
+
+  // NO TRIPS ON PACKERS HOME GAME DAYS (games at Lambeau Field only; away games are open). Dates are year-month-day.
+  // Add playoff dates as soon as they are announced, and add next season's dates each spring
+  // when the NFL schedule comes out. Week 18 (vs. Detroit) is not set yet: both possible
+  // days are blocked until the NFL picks one; then remove the other date.
+  const GAME_DAYS = [
+    '2026-12-13', // vs. Buffalo
+    '2026-12-20', // vs. Miami
+    '2027-01-04', // vs. Houston (Monday)
+    '2027-01-09', // Week 18 vs. Detroit, date to be set
+    '2027-01-10'  // Week 18 vs. Detroit, date to be set
+  ];
+  const isGameDay = v => GAME_DAYS.includes(v);
+  const GAME_MSG = 'Sorry, no trips on Green Bay Packers home game days. Please pick another date.';
+  const $ = id => document.getElementById(id);
+  const date = $('date'), riders = $('riders'), pay = $('pay'), msg = $('msg');
+
+  const pad = n => String(n).padStart(2, '0');
+  const t = new Date();
+  const today = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  date.min = today;
+
+  const fmtDate = v => {
+    if (!v) return 'Choose a date';
+    const [y, m, d] = v.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+  const count = () => Math.min(20, Math.max(1, parseInt(riders.value, 10) || 1));
+
+  const update = () => {
+    const n = count();
+    $('sDate').textContent = isGameDay(date.value) ? 'Packers game day' : fmtDate(date.value);
+    $('dateHint').textContent = isGameDay(date.value) ? GAME_MSG : 'No trips on Green Bay Packers home game days.';
+    $('dateHint').style.color = isGameDay(date.value) ? 'var(--coral)' : '';
+    $('dateHint').style.fontWeight = isGameDay(date.value) ? '700' : '';
+    $('sPark').textContent = $('park').value.trim() || 'Not chosen yet';
+    $('sRiders').textContent = `${n} x $${PRICE}`;
+    $('sTotal').textContent = `$${(n * PRICE).toLocaleString()}`;
+    msg.textContent = '';
+  };
+
+  $('minus').addEventListener('click', () => { riders.value = Math.max(1, count() - 1); update(); });
+  $('plus').addEventListener('click', () => { riders.value = Math.min(20, count() + 1); update(); });
+  ['input', 'change'].forEach(e => $('form').addEventListener(e, update));
+
+  riders.addEventListener('change', () => { riders.value = count(); update(); });
+  // TEST MODE: true lets you try the whole booking flow with no payment. A pretend ticket appears at the end.
+  // Set to false before you go live. With TEST_MODE false, customers pay when they book through PAYMENT_LINK.
+  const TEST_MODE = false;
+  const CONTACT_EMAIL = 'airrunbowers@yahoo.com', CONTACT_PHONE = '920-301-8093';
+  if (TEST_MODE) {
+    pay.textContent = 'Continue (test mode)';
+    $('payNote').textContent = 'Test mode is on: no payment is taken. You will see a sample ticket at the end.';
+    $('testBar').hidden = false;
+  } else if (!PAYMENT_LINK) {
+    pay.textContent = 'Online booking opens soon';
+    pay.setAttribute('aria-disabled', 'true');
+    $('payNote').textContent = `Seats are paid for when you book. Card payment opens soon. Questions: ${CONTACT_PHONE}.`;
+  }
+
+  pay.addEventListener('click', ev => {
+    pay.href = '#book';
+    pay.removeAttribute('target');
+    const missing = ['date', 'park', 'name', 'phone', 'email'].filter(id => !$(id).value.trim());
+    if (missing.length) {
+      ev.preventDefault();
+      msg.textContent = missing.includes('park') ? 'Please tell us which water park you are going to.' : 'Please fill in the date, name, phone and email first.';
+      $(missing[0]).focus();
+      return;
+    }
+    if (isGameDay(date.value)) {
+      ev.preventDefault(); msg.textContent = GAME_MSG; date.focus(); return;
+    }
+    if (!$('adult').checked) {
+      ev.preventDefault(); msg.textContent = 'A parent or guardian age 18 or older must make the booking. Please check the box.'; $('adult').focus(); return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) {
+      ev.preventDefault(); msg.textContent = 'Please check the email address.'; $('email').focus(); return;
+    }
+    if (TEST_MODE) {
+      ev.preventDefault();
+      showTicket();
+      return;
+    }
+    if (!PAYMENT_LINK) {
+      ev.preventDefault();
+      msg.textContent = `Online booking with card payment opens soon. Questions: ${CONTACT_PHONE}.`;
+      return;
+    }
+    const parkId = $('park').value.trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    const ref = `${date.value}_${count()}riders_${parkId}`;
+    const url = `${PAYMENT_LINK}?client_reference_id=${encodeURIComponent(ref)}&prefilled_email=${encodeURIComponent($('email').value.trim())}`;
+    pay.href = url;
+    pay.target = '_blank';
+    pay.rel = 'noopener';
+  });
+
+  const dlg = $('ticketDlg');
+  function showTicket() {
+    const n = count(), d = date.value.split('-');
+    const code = `LDX-${d[1]}${d[2]}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+    const park = $('park').value.trim();
+    const big = [
+      ['Passenger', $('name').value.trim()],
+      ['Destination', `${park}, Wisconsin Dells`],
+      ['Boarding time', '7:15 AM'],
+      ['Departure time', '7:30 AM']
+    ];
+    const bigBox = $('tkBig');
+    bigBox.textContent = '';
+    big.forEach(([k, v]) => {
+      const d = document.createElement('div');
+      const l = document.createElement('span'); l.textContent = k;
+      const t = document.createElement('b'); t.textContent = v;
+      d.append(l, t); bigBox.append(d);
+    });
+    const rows = [
+      ['Date', fmtDate(date.value)],
+      ['Service provider', 'Lamers Bus Lines'],
+      ['From', 'Downtown Green Bay parking ramp, Washington, Walnut and Cherry Streets'],
+      ['To', `${park}, Wisconsin Dells`],
+      ['Return boarding', `When ${park} closes`],
+      ['Return departure', '15 minutes after the park closes'],
+      ['Riders', `${n}`],
+      ['Total', `$${n * PRICE}`],
+      ['Confirmation', code],
+      ['Phone', $('phone').value.trim()],
+      ['Email', $('email').value.trim()]
+    ];
+    const list = $('tkRows');
+    list.textContent = '';
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      list.append(dt, dd);
+    });
+    dlg.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('tkClose').focus();
+  }
+  const closeTicket = () => { dlg.hidden = true; document.body.style.overflow = ''; pay.focus(); };
+  $('tkClose').addEventListener('click', closeTicket);
+  $('tkAgain').addEventListener('click', () => { $('form').reset(); riders.value = 2; update(); closeTicket(); date.focus(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) closeTicket(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) closeTicket(); });
+
+  try { const saved = localStorage.getItem('ldx-email'); if (saved) $('email').value = saved; } catch (e) {}
+  $('email').addEventListener('change', () => { try { localStorage.setItem('ldx-email', $('email').value); } catch (e) {} });
+
+  update();
+}
+</script>
+</body>
+</html>
