@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NV6ZZVDV');</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L. Delton Express</title>
 <meta name="description" content="Round-trip coach shuttle from downtown Green Bay to the Wisconsin Dells water parks. $50 per person, under 3 hours each way, 7 days a week. Book and pay online.">
@@ -31,6 +38,9 @@ a{color:inherit}
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NV6ZZVDV" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 
 <style>
 .top{background:var(--river);color:#fff;padding:14px max(5vw,16px)}
@@ -463,6 +473,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     const parkId = $('park').value.trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
     const ref = `${date.value}_${count()}riders_${parkId}`;
     const url = `${PAYMENT_LINK}?client_reference_id=${encodeURIComponent(ref)}&prefilled_email=${encodeURIComponent($('email').value.trim())}`;
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'begin_checkout', riders: count(), value: count() * PRICE, currency: 'USD', travel_date: date.value }); } catch (e) {}
     pay.href = url;
     pay.target = '_blank';
     pay.rel = 'noopener';
