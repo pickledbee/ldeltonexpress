@@ -9,12 +9,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-NV6ZZVDV');</script>
 <!-- End Google Tag Manager -->
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4SZ4D3L7YL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-4SZ4D3L7YL');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L. Delton Express</title>
-<meta name="description" content="Round-trip coach shuttle from downtown Green Bay to the Wisconsin Dells water parks. $50 per person, under 3 hours each way, 7 days a week. Book and pay online.">
+<title>Green Bay to Wisconsin Dells Shuttle Bus, $50 Round Trip | L. Delton Express</title>
+<meta name="description" content="Coach bus shuttle from downtown Green Bay to the Wisconsin Dells water parks. $50 round trip per person, under 3 hours each way, 7 days a week. Book and pay online.">
+<link rel="canonical" href="https://ldeltonexpress.com/">
+<meta name="robots" content="index, follow">
+<meta property="og:url" content="https://ldeltonexpress.com/">
+<meta property="og:image" content="https://ldeltonexpress.com/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="L. Delton Express: Green Bay to the Dells, $50 round trip">
 <meta property="og:description" content="Fast, affordable, comfortable, direct. Coach shuttle from downtown Green Bay to the Wisconsin Dells water parks, 7 days a week.">
 <meta property="og:type" content="website">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TravelAgency", "name": "L. Delton Express", "description": "Independent online travel agency offering a daily coach bus shuttle from downtown Green Bay to the Wisconsin Dells water parks. $50 per person round trip.", "url": "https://ldeltonexpress.com/", "image": "https://ldeltonexpress.com/hero.jpg", "telephone": "+1-920-301-8093", "email": "airrunbowers@yahoo.com", "priceRange": "$50", "areaServed": [{"@type": "City", "name": "Green Bay, Wisconsin"}, {"@type": "City", "name": "Wisconsin Dells, Wisconsin"}], "openingHours": "Mo-Su"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
@@ -473,7 +487,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     const parkId = $('park').value.trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
     const ref = `${date.value}_${count()}riders_${parkId}`;
     const url = `${PAYMENT_LINK}?client_reference_id=${encodeURIComponent(ref)}&prefilled_email=${encodeURIComponent($('email').value.trim())}`;
-    try { (window.dataLayer = window.dataLayer || []).push({ event: 'begin_checkout', riders: count(), value: count() * PRICE, currency: 'USD', travel_date: date.value }); } catch (e) {}
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'begin_checkout', riders: count(), value: count() * PRICE, currency: 'USD', travel_date: date.value }); if (window.gtag) gtag('event', 'begin_checkout', { currency: 'USD', value: count() * PRICE, items: [{ item_name: 'Round Trip Ticket', quantity: count(), price: PRICE }] }); } catch (e) {}
     pay.href = url;
     pay.target = '_blank';
     pay.rel = 'noopener';
