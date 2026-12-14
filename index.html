@@ -439,11 +439,11 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
   // The script keeps a Google Sheet of bookings and refuses any booking that would go over the limit.
   const SEAT_LIMIT = 300;
   const BOOKINGS_URL = "";
-  let booked = {};
-  const seatsLeft = d => Math.max(0, SEAT_LIMIT - (booked[d] || 0));
+  let booked = {}, limit = SEAT_LIMIT;
+  const seatsLeft = d => Math.max(0, limit - (booked[d] || 0));
   const loadCounts = () => {
     if (!BOOKINGS_URL) return Promise.resolve();
-    return fetch(BOOKINGS_URL).then(r => r.json()).then(j => { if (j && j.booked) booked = j.booked; update(); }).catch(() => {});
+    return fetch(BOOKINGS_URL).then(r => r.json()).then(j => { if (j && j.booked) booked = j.booked; if (j && j.limit > 0) limit = j.limit; update(); }).catch(() => {});
   };
   const $ = id => document.getElementById(id);
   const date = $('date'), riders = $('riders'), pay = $('pay'), msg = $('msg');
@@ -548,7 +548,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
         .then(r => r.json())
         .then(j => {
           if (j && j.ok) { msg.textContent = 'Seats held. Opening secure payment...'; window.location.assign(url); return; }
-          if (j && j.full) { booked[date.value] = SEAT_LIMIT - (j.left || 0); update(); msg.textContent = j.left ? `Sorry, only ${j.left} seats are left on this date.` : 'Sorry, this date is sold out. Please pick another day.'; return; }
+          if (j && j.full) { booked[date.value] = limit - (j.left || 0); update(); msg.textContent = j.left ? `Sorry, only ${j.left} seats are left on this date.` : 'Sorry, this date is sold out. Please pick another day.'; return; }
           window.location.assign(url);
         })
         .catch(() => { window.location.assign(url); })
