@@ -69,7 +69,7 @@ a{color:inherit}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#book">L. Delton <span>Express</span><small>An independent online travel agency</small></a>
-  <nav><a href="#book">Book</a><a href="#schedule">Schedule</a><a href="#included">What's included</a><a href="#pack">What to pack</a><a href="#faq">Questions</a></nav>
+  <nav><a href="#book">Book</a><a href="#schedule">Schedule</a><a href="#included">What's included</a><a href="#pack">What to pack</a><a href="#share">Share</a><a href="#faq">Questions</a></nav>
 </div></header>
 
 <style>
@@ -202,6 +202,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
         <div><div class="secure">Total</div><div class="total" id="sTotal">$100</div></div>
         <a class="pay" id="pay" href="#book" role="button">Continue to secure payment</a>
         <p class="msg" id="msg"></p>
+        <p class="secure"><a href="#share" style="color:var(--sand);font-weight:700">Riding with friends? Share this trip with them</a></p>
         <p class="secure" id="payNote">Card, Apple Pay and Google Pay through Stripe. You will receive an emailed receipt that serves as your ticket. Water park wristbands are bought at the water park.</p>
       </aside>
     </form>
@@ -339,6 +340,40 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 </section>
 
 <style>
+.share{background:var(--coral);color:#fff}
+.share .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.share h2{color:#fff}
+.share p{font-size:18px;margin:12px 0 0;max-width:32em;color:#fff3ef}
+.sbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sbtns a,.sbtns button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:12px;font:800 16px Archivo,sans-serif;text-decoration:none;cursor:pointer;border:2px solid #fff;background:#fff;color:#10232c;padding:0 14px;text-align:center}
+.sbtns .fb{background:#1877f2;border-color:#1877f2;color:#fff;grid-column:1/-1;font-size:18px;min-height:62px}
+.sbtns .ghost{background:transparent;color:#fff}
+.sbtns a:hover,.sbtns button:hover{filter:brightness(1.06)}
+.sdone{min-height:1.4em;margin:10px 0 0;font-weight:700}
+@media(max-width:760px){.share .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.sbtns{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band share" id="share">
+  <div class="wrap">
+    <div>
+      <h2>Know a family who would love a Dells day?</h2>
+      <p>Please share us with your friends and family. Every share helps another family find an easy, affordable ride to the Dells. Follow our Facebook page for trip updates, open dates and photos from the Dells.</p>
+    </div>
+    <div>
+      <div class="sbtns">
+        <a class="fb" href="https://www.facebook.com/share/1Fjs1nXbVL/" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8V6.5c0-.8.2-1.3 1.4-1.3H17V2.2C16.6 2.1 15.6 2 14.5 2 12.1 2 10.5 3.5 10.5 6.1V8H8v3.3h2.5V22H14V11.3h2.8l.4-3.3H14z"/></svg>Follow us on Facebook</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fldeltonexpress.com%2F" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8V6.5c0-.8.2-1.3 1.4-1.3H17V2.2C16.6 2.1 15.6 2 14.5 2 12.1 2 10.5 3.5 10.5 6.1V8H8v3.3h2.5V22H14V11.3h2.8l.4-3.3H14z"/></svg>Share on Facebook</a>
+        <a href="sms:?&amp;body=Check%20out%20L.%20Delton%20Express%3A%20a%20%2450%20round-trip%20coach%20bus%20from%20downtown%20Green%20Bay%20to%20the%20Wisconsin%20Dells%20water%20parks%2C%207%20days%20a%20week.%20https%3A%2F%2Fldeltonexpress.com%2F">Text a friend</a>
+        <a href="mailto:?subject=A%20%2450%20bus%20to%20the%20Wisconsin%20Dells&amp;body=Check%20out%20L.%20Delton%20Express%3A%20a%20%2450%20round-trip%20coach%20bus%20from%20downtown%20Green%20Bay%20to%20the%20Wisconsin%20Dells%20water%20parks%2C%207%20days%20a%20week.%20https%3A%2F%2Fldeltonexpress.com%2F">Email family</a>
+        <button type="button" id="copyLink">Copy link</button>
+        <button type="button" class="ghost" id="nativeShare" hidden>More ways to share</button>
+      </div>
+      <p class="sdone" id="shareMsg" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<style>
 .faq details{border-bottom:1px solid var(--line);padding:14px 0}
 .faq summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center}
 .faq p{margin:8px 0 0;max-width:62ch;color:var(--soft)}
@@ -404,7 +439,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
 <footer class="band foot">
   <div class="wrap">
     <div><b>L. Delton Express</b><br>Green Bay to Wisconsin Dells, 7 days a week.<br><span style="font-size:13px;display:block;margin-top:8px;max-width:34em">As an Amazon Associate, L. Delton Express earns from qualifying purchases. Buying through these links costs you nothing extra. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</span></div>
-    <div>Questions: <a href="tel:+19203018093">920-301-8093</a><br><a href="mailto:airrunbowers@yahoo.com">airrunbowers@yahoo.com</a></div>
+    <div><a href="https://www.facebook.com/share/1Fjs1nXbVL/" target="_blank" rel="noopener" style="font-weight:700">Follow L. Delton Express on Facebook</a><br>Questions: <a href="tel:+19203018093">920-301-8093</a><br><a href="mailto:airrunbowers@yahoo.com">airrunbowers@yahoo.com</a></div>
   </div>
 </footer>
 
@@ -559,6 +594,21 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     pay.target = '_blank';
     pay.rel = 'noopener';
   });
+
+  // Share buttons
+  const SHARE_URL = 'https://ldeltonexpress.com/';
+  const SHARE_TEXT = 'Check out L. Delton Express: a $50 round-trip coach bus from downtown Green Bay to the Wisconsin Dells water parks, 7 days a week.';
+  $('copyLink').addEventListener('click', () => {
+    const done = () => { $('shareMsg').textContent = 'Link copied. Paste it in a text, post or email. Thank you for sharing!'; };
+    try { navigator.clipboard.writeText(SHARE_URL).then(done, () => { $('shareMsg').textContent = 'Copy this link: ' + SHARE_URL; }); }
+    catch (e) { $('shareMsg').textContent = 'Copy this link: ' + SHARE_URL; }
+  });
+  if (navigator.share) {
+    $('nativeShare').hidden = false;
+    $('nativeShare').addEventListener('click', () => {
+      navigator.share({ title: 'L. Delton Express', text: SHARE_TEXT, url: SHARE_URL }).then(() => { $('shareMsg').textContent = 'Thank you for sharing!'; }).catch(() => {});
+    });
+  }
 
   const dlg = $('ticketDlg');
   function showTicket() {
