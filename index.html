@@ -438,7 +438,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
   // Paste the Google Apps Script web app URL (it ends in /exec) between the quotes to turn the limit on.
   // The script keeps a Google Sheet of bookings and refuses any booking that would go over the limit.
   const SEAT_LIMIT = 300;
-  const BOOKINGS_URL = "";
+  const BOOKINGS_URL = "https://script.google.com/macros/s/AKfycbxJwCFpW6uMHpp1csqQNtxgsI64r1WSATtNn3pM2DoHz__w82D9yxJFFlWpuIkXyeFm/exec";
   let booked = {}, limit = SEAT_LIMIT;
   const seatsLeft = d => Math.max(0, limit - (booked[d] || 0));
   const loadCounts = () => {
