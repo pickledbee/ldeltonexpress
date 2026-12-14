@@ -177,7 +177,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
         <h2>Book your seats</h2>
         <p class="muted" style="margin:0">Pick a day, tell us who is riding, then pay securely on the next screen to hold your seats. <strong>Please book all rides at least 2 weeks out.</strong> Children must be accompanied by a parent or guardian for the whole trip.</p>
         <div class="grid">
-          <div><label for="date">Travel date</label><input type="date" id="date" required><span class="hint" id="dateHint">No trips on Green Bay Packers home game days.</span><span class="hint" style="font-weight:700;color:var(--ink)">Please book at least 2 weeks out.</span></div>
+          <div><label for="date">Travel date</label><input type="date" id="date" required><span class="hint" id="seatHint" aria-live="polite"></span><span class="hint" id="dateHint">No trips on Green Bay Packers home game days.</span><span class="hint" style="font-weight:700;color:var(--ink)">Please book at least 2 weeks out.</span></div>
           <div><label for="riders">Riders</label>
             <div class="step"><button type="button" id="minus" aria-label="One fewer rider">&minus;</button><input id="riders" type="number" inputmode="numeric" min="1" max="20" value="2" aria-label="Number of riders"><button type="button" id="plus" aria-label="One more rider">+</button></div>
           </div>
@@ -433,6 +433,18 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
   ];
   const isGameDay = v => GAME_DAYS.includes(v);
   const GAME_MSG = 'Sorry, no trips on Green Bay Packers home game days. Please pick another date.';
+
+  // SEAT LIMIT: no more than this many riders can book the same travel date.
+  // Paste the Google Apps Script web app URL (it ends in /exec) between the quotes to turn the limit on.
+  // The script keeps a Google Sheet of bookings and refuses any booking that would go over the limit.
+  const SEAT_LIMIT = 300;
+  const BOOKINGS_URL = "";
+  let booked = {};
+  const seatsLeft = d => Math.max(0, SEAT_LIMIT - (booked[d] || 0));
+  const loadCounts = () => {
+    if (!BOOKINGS_URL) return Promise.resolve();
+    return fetch(BOOKINGS_URL).then(r => r.json()).then(j => { if (j && j.booked) booked = j.booked; update(); }).catch(() => {});
+  };
   const $ = id => document.getElementById(id);
   const date = $('date'), riders = $('riders'), pay = $('pay'), msg = $('msg');
 
@@ -454,6 +466,12 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     $('dateHint').textContent = isGameDay(date.value) ? GAME_MSG : 'No trips on Green Bay Packers home game days.';
     $('dateHint').style.color = isGameDay(date.value) ? 'var(--coral)' : '';
     $('dateHint').style.fontWeight = isGameDay(date.value) ? '700' : '';
+    const sh = $('seatHint');
+    if (BOOKINGS_URL && date.value && !isGameDay(date.value)) {
+      const left = seatsLeft(date.value);
+      sh.textContent = left === 0 ? 'Sold out for this date. Please pick another day.' : left < 60 ? `Only ${left} seats left on this date.` : '';
+      sh.style.color = 'var(--coral)'; sh.style.fontWeight = '700';
+    } else { sh.textContent = ''; }
     $('sPark').textContent = $('park').value.trim() || 'Not chosen yet';
     $('sRiders').textContent = `${n} x $${PRICE}`;
     $('sTotal').textContent = `$${(n * PRICE).toLocaleString()}`;
@@ -465,6 +483,8 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
   ['input', 'change'].forEach(e => $('form').addEventListener(e, update));
 
   riders.addEventListener('change', () => { riders.value = count(); update(); });
+  date.addEventListener('change', () => { loadCounts(); });
+  loadCounts();
   // TEST MODE: true lets you try the whole booking flow with no payment. A pretend ticket appears at the end.
   // Set to false before you go live. With TEST_MODE false, customers pay when they book through PAYMENT_LINK.
   const TEST_MODE = false;
@@ -498,6 +518,12 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) {
       ev.preventDefault(); msg.textContent = 'Please check the email address.'; $('email').focus(); return;
     }
+    if (BOOKINGS_URL && count() > seatsLeft(date.value)) {
+      ev.preventDefault();
+      const left = seatsLeft(date.value);
+      msg.textContent = left === 0 ? 'Sorry, this date is sold out. Please pick another day.' : `Sorry, only ${left} seats are left on this date.`;
+      date.focus(); return;
+    }
     if (TEST_MODE) {
       ev.preventDefault();
       showTicket();
@@ -512,6 +538,23 @@ input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid 
     const ref = `${date.value}_${count()}riders_${parkId}`;
     const url = `${PAYMENT_LINK}?client_reference_id=${encodeURIComponent(ref)}&prefilled_email=${encodeURIComponent($('email').value.trim())}`;
     try { (window.dataLayer = window.dataLayer || []).push({ event: 'begin_checkout', riders: count(), value: count() * PRICE, currency: 'USD', travel_date: date.value }); if (window.gtag) gtag('event', 'begin_checkout', { currency: 'USD', value: count() * PRICE, items: [{ item_name: 'Round Trip Ticket', quantity: count(), price: PRICE }] }); } catch (e) {}
+    if (BOOKINGS_URL) {
+      ev.preventDefault();
+      if (pay.dataset.busy) return;
+      pay.dataset.busy = '1';
+      msg.textContent = 'Checking seats...';
+      const body = JSON.stringify({ date: date.value, riders: count(), park: $('park').value.trim(), name: $('name').value.trim(), phone: $('phone').value.trim(), email: $('email').value.trim(), ref });
+      fetch(BOOKINGS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
+        .then(r => r.json())
+        .then(j => {
+          if (j && j.ok) { msg.textContent = 'Seats held. Opening secure payment...'; window.location.assign(url); return; }
+          if (j && j.full) { booked[date.value] = SEAT_LIMIT - (j.left || 0); update(); msg.textContent = j.left ? `Sorry, only ${j.left} seats are left on this date.` : 'Sorry, this date is sold out. Please pick another day.'; return; }
+          window.location.assign(url);
+        })
+        .catch(() => { window.location.assign(url); })
+        .finally(() => { delete pay.dataset.busy; });
+      return;
+    }
     pay.href = url;
     pay.target = '_blank';
     pay.rel = 'noopener';
